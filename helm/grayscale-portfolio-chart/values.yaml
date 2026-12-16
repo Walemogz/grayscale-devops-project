@@ -2,7 +2,7 @@ replicaCount: 2
 
 image:
   repository: walemogz/grayscale-portfolio
-  tag: "v1"
+  tag: "dc05424dc230037d14e91bb397e25fcd3e3011ce"
   pullPolicy: IfNotPresent
 
 deployment:
