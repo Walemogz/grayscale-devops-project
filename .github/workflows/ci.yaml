@@ -4,8 +4,7 @@ on:
   push:
     branches:
       - portfolio-redesign
-    paths-ignore:
-      - 'helm/**'
+    
 
 jobs:
   build-and-push:
