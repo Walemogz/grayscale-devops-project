@@ -1,0 +1,37 @@
+replicaCount: 2
+
+image:
+  repository: walemogz/grayscale-portfolio
+  tag: "v1"
+  pullPolicy: IfNotPresent
+
+deployment:
+  name: grayscale-portfolio
+  containerPort: 80
+
+# 2. Kubernetes Service
+service:
+  name: grayscale-portfolio-service
+  type: ClusterIP
+  port: 80
+  targetPort: 80
+  protocol: TCP
+
+# 3. AWS Application Load Balancer Ingress
+ingress:
+  enabled: true
+  name: grayscale-portfolio-ingress
+  className: alb
+
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    alb.ingress.kubernetes.io/healthcheck-path: /
+    alb.ingress.kubernetes.io/success-codes: "200"
+
+  host: ""
+
+  path: /
+  pathType: Prefix
+  servicePort: 80
