@@ -4,14 +4,20 @@ on:
   push:
     branches:
       - portfolio-redesign
+    paths-ignore:
+      - 'helm/**'
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    permissions:
+       contents: write
 
     steps:
       - name: Checkout source code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Install dependencies
         run: npm install
@@ -49,4 +55,22 @@ jobs:
       - name: Push Docker image
         run: |
           docker push walemogz/grayscale-portfolio:${{ github.sha }}
+
+      - name: Update Helm image tag
+        run: |
+          sed -i "/^image:/,/^[^ ]/ s/^  tag:.*/  tag: \"${GITHUB_SHA}\"/" helm/grayscale-portfolio-chart/values.yaml
+
+      - name: Validate Helm chart
+        run: |
+          helm lint ./helm/grayscale-portfolio-chart
+          helm template grayscale-portfolio ./helm/grayscale-portfolio-chart
+
+      - name: Commit and push Helm update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add helm/grayscale-portfolio-chart/values.yaml
+          git commit -m "Update Helm image tag to ${GITHUB_SHA}"
+          git push
         
+      
